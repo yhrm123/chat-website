@@ -1,0 +1,45 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    # 前端构建
+    - name: Build Frontend
+      working-directory: ./chat-website
+      run: |
+        npm install
+        npm run build
+
+    # 后端构建
+    - name: Build Backend
+      working-directory: ./chat-backend
+      run: |
+        go build -o main .
+
+    # 运行测试（如果有）
+    - name: Run Tests
+      run: echo "Running tests..."
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+
+    steps:
+    - uses: actions/checkout@v3
+
+    # 部署到服务器（这里使用示例配置，实际部署需要根据具体环境调整）
+    - name: Deploy to Server
+      run: |
+        echo "Deploying to server..."
+        # 这里可以添加实际的部署命令，比如使用SSH部署到远程服务器
